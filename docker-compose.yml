@@ -2,7 +2,7 @@ services:
   postgres:
     image: postgres:16
     container_name: usermanager_postgres
-    restart: unless-stopped
+    restart: "no"
     environment:
       POSTGRES_USER: usermanager
       POSTGRES_PASSWORD: usermanager_password
@@ -15,7 +15,7 @@ services:
   adminer:
     image: adminer:latest
     container_name: usermanager_adminer
-    restart: unless-stopped
+    restart: "no"
     ports:
       - "8080:8080"
     depends_on:
