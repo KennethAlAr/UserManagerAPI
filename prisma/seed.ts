@@ -1,6 +1,11 @@
-import { PrismaClient, Role } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient, Role } from "../src/generated/prisma/client";
 
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL
+});
+
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   const admin = await prisma.user.upsert({
@@ -45,22 +50,8 @@ async function main() {
     }
   });
 
-  const editor = await prisma.user.upsert({
-    where: {
-      email: "editor@email.com"
-    },
-    update: {},
-    create: {
-      name: "Editor Demo",
-      email: "editor@email.com",
-      passwordHash: "hash_temporal_editor123",
-      role: Role.USER,
-      isActive: true
-    }
-  });
-
   console.log("Seed ejecutado correctamente:");
-  console.log({ admin, user, inactiveUser, editor });
+  console.log({ admin, user, inactiveUser });
 }
 
 main()
