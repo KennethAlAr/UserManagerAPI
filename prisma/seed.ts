@@ -50,8 +50,22 @@ async function main() {
     }
   });
 
+  const editor = await prisma.user.upsert({
+    where: {
+      email: "editor@email.com"
+    },
+    update: {},
+    create: {
+      name: "Editor Demo",
+      email: "editor@email.com",
+      passwordHash: "hash_temporal_editor123",
+      role: Role.USER,
+      isActive: true
+    }
+  });
+
   console.log("Seed ejecutado correctamente:");
-  console.log({ admin, user, inactiveUser });
+  console.log({ admin, user, inactiveUser, editor });
 }
 
 main()
