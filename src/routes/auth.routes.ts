@@ -1,9 +1,6 @@
 import { Router } from "express";
+import { authDebug } from "../controllers/auth.controller"
 
 export const authRouter = Router();
 
-authRouter.get("/debug", (req, res) => {
-  return res.status(200).json({
-    message: "Auth routes preparadas"
-  });
-});
+authRouter.get("/debug", authDebug);
