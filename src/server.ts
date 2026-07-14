@@ -1,8 +1,8 @@
 import express, { Request, Response, NextFunction } from "express";
-import { prisma } from "./prisma";
 import { healthRouter } from "./routes/health.routes";
 import { debugPrismaRouter } from "./routes/debug-prisma.routes";
 import { authRouter } from "./routes/auth.routes";
+import { AppError } from "./errors/AppError";
 
 const app = express();
 const PORT = 3000;
@@ -15,17 +15,6 @@ type User = {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-};
-
-export class AppError extends Error {
-  statusCode: number;
-  details?: unknown;
-
-  constructor(message: string, statusCode: number = 500, details?: unknown) {
-    super(message);
-    this.statusCode = statusCode;
-    this.details = details;
-  }
 };
 
 // Datos temporales en memoria. Más adelante se sustituirán por una base de datos.
@@ -742,18 +731,20 @@ function notFoundMiddleware(req: Request, res: Response, next: NextFunction) {
   );
 }
 
-function errorMiddleware(
-  err: AppError,
+export function errorMiddleware(
+  err: Error | AppError,
   req: Request,
   res: Response,
   _next: NextFunction
 ) {
-  const statusCode = err.statusCode || 500;
+  const isAppError = err instanceof AppError;
+  const statusCode = isAppError ? err.statusCode : 500;
+  const details = isAppError ? err.details : undefined;
 
   return res.status(statusCode).json({
-    error: err.message || "Error interno del servidor",
+    error: isAppError ? err.message : "Error interno del servidor",
     statusCode,
-    details: err.details,
+    details,
     path: req.originalUrl,
     method: req.method,
     timestamp: new Date().toISOString()
