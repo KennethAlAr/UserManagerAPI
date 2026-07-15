@@ -7,7 +7,8 @@ import {
   getUsersService,
   getUsersCountService,
   getUsersByRoleService,
-  getUserByEmailService
+  getUserByEmailService,
+  getInactiveUsersService
 } from "../services/user.service";
 
 export async function getActiveUsers(
@@ -121,6 +122,24 @@ export async function getUserByEmail(
     res.status(200).json({
       message: "Búsqueda de usuario por email",
       data: data
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getInactiveUsers(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const users = await getInactiveUsersService();
+
+    return res.status(200).json({
+      message: "Usuarios inactivos obtenidos con Prisma",
+      total: users.length,
+      data: users
     });
   } catch (error) {
     next(error);

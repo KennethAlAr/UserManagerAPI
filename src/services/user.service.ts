@@ -1,15 +1,14 @@
-import { prisma } from "../prisma";
 import { AppError } from "../errors/AppError";
-
-const userSafeSelect = {
-  id: true,
-  name: true,
-  email: true,
-  role: true,
-  isActive: true,
-  createdAt: true,
-  updatedAt: true
-} as const;
+import {
+  createUser,
+  findActiveUsers,
+  findAllUsers,
+  findUserByEmail,
+  findUserById,
+  findUsersCount,
+  findUsersByRole,
+  findInactiveUsers
+} from "../repositories/user.repository";
 
 type CreateDebugUserInput = {
   name: unknown;
@@ -36,33 +35,15 @@ function isValidPassword(value: string): boolean {
 }
 
 export async function getUsersService() {
-  return prisma.user.findMany({
-    select: userSafeSelect,
-    orderBy: {
-      id: "asc"
-    }
-  });
+  return findAllUsers();
 }
 
 export async function getActiveUsersService() {
-  return prisma.user.findMany({
-    where: {
-      isActive: true
-    },
-    select: userSafeSelect,
-    orderBy: {
-      id: "asc"
-    }
-  });
+  return findActiveUsers();
 }
 
 export async function getUserByIdService(id: number) {
-  const user = await prisma.user.findUnique({
-    where: {
-      id
-    },
-    select: userSafeSelect
-  });
+  const user = await findUserById(id);
 
   if (!user) {
     throw new AppError("Usuario no encontrado", 404, { id });
@@ -72,8 +53,7 @@ export async function getUserByIdService(id: number) {
 }
 
 export async function getUsersCountService(){
-    const total = await prisma.user.count();
-    return total;
+    return findUsersCount();
 }
 
 export async function getUsersByRoleService(role: string){
@@ -85,15 +65,7 @@ export async function getUsersByRoleService(role: string){
         })
     }
 
-    const usersByRole = await prisma.user.findMany({
-        where: {
-            role: cleanRole
-        },
-        select: userSafeSelect,
-        orderBy: {
-            id: "asc"
-        }
-    })
+    const usersByRole = await findUsersByRole(cleanRole)
 
     return {
         usersByRole,
@@ -105,12 +77,7 @@ export async function getUserByEmailService(email: string) {
     
     const cleanEmail = normalizeEmail(email);
 
-    const data = await prisma.user.findUnique({
-        where: {
-            email: cleanEmail
-        },
-        select: userSafeSelect
-    });
+    const data = await findUserByEmail(email);
 
     if(!data) {
         throw new AppError("Usuario no encontrado", 404, {
@@ -119,6 +86,10 @@ export async function getUserByEmailService(email: string) {
     }
 
     return data;
+}
+
+export async function getInactiveUsersService() {
+  return findInactiveUsers();
 }
 
 export async function createDebugUserService(input: CreateDebugUserInput) {
@@ -148,22 +119,17 @@ export async function createDebugUserService(input: CreateDebugUserInput) {
     throw new AppError("La contraseña debe tener al menos 8 caracteres e incluir al menos una letra, un número y un carácter especial", 400);
   }
 
-  try {
-    return await prisma.user.create({
-      data: {
-        name: cleanName,
-        email: cleanEmail,
-        passwordHash: `hash_temporal_${cleanPassword}`
-      },
-      select: userSafeSelect
-    });
-  } catch (error: any) {
-    if (error.code === "P2002") {
-      throw new AppError("El email ya está registrado", 409, {
-        email: cleanEmail
-      });
-    }
+  const existingUser = await findUserByEmail(cleanEmail);
 
-    throw error;
+  if (existingUser) {
+    throw new AppError("El email ya está registrado", 409, {
+      email: cleanEmail
+    });
   }
+
+  return createUser({
+    name: cleanName,
+    email: cleanEmail,
+    passwordHash: `hash_temporal_${cleanPassword}`
+  });
 }

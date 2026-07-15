@@ -6,7 +6,8 @@ import {
   getUsers,
   getUsersCount,
   getUsersByRole,
-  getUserByEmail
+  getUserByEmail,
+  getInactiveUsers
 } from "../controllers/user.controller";
 
 export const debugPrismaRouter = Router();
@@ -20,6 +21,8 @@ debugPrismaRouter.get("/users-count", getUsersCount);
 debugPrismaRouter.get("/users-role/:role", getUsersByRole);
 
 debugPrismaRouter.get("/user-by-email/:email", getUserByEmail);
+
+debugPrismaRouter.get("/users-inactive", getInactiveUsers);
 
 debugPrismaRouter.get("/users/:id", getUserById);
 
