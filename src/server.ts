@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from "express";
 import { healthRouter } from "./routes/health.routes";
 import { debugPrismaRouter } from "./routes/debug-prisma.routes";
 import { authRouter } from "./routes/auth.routes";
+import { userRouter } from "./routes/user.routes"
 import { AppError } from "./errors/AppError";
 
 const app = express();
@@ -113,6 +114,7 @@ app.use(express.json());
 app.use("/api/health", healthRouter);
 app.use("/api/debug/prisma", debugPrismaRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/users", userRouter);
 
 // Endpoint raíz para ver información de la aplicación ----------------------------------------------------------------
 app.get("/", (req, res) => {

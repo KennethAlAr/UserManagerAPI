@@ -1,19 +1,28 @@
 import { AppError } from "../errors/AppError";
 import {
   createUser,
+  deactivateUser,
   findActiveUsers,
   findAllUsers,
+  findInactiveUsers,
   findUserByEmail,
   findUserById,
-  findUsersCount,
   findUsersByRole,
-  findInactiveUsers
+  findUsersCount,
+  reactivateUser,
+  updateUser
 } from "../repositories/user.repository";
 
-type CreateDebugUserInput = {
+type CreateUserInput = {
   name: unknown;
   email: unknown;
   password: unknown;
+};
+
+type UpdateUserInput = {
+  name?: unknown;
+  email?: unknown;
+  isActive?: unknown;
 };
 
 function isNonEmptyString(value: unknown): value is string {
@@ -34,8 +43,12 @@ function isValidPassword(value: string): boolean {
   return regex.test(value);
 }
 
-export async function getUsersService() {
+export async function listUsersService() {
   return findAllUsers();
+}
+
+export async function getUsersService() {
+  return listUsersService();
 }
 
 export async function getActiveUsersService() {
@@ -92,7 +105,7 @@ export async function getInactiveUsersService() {
   return findInactiveUsers();
 }
 
-export async function createDebugUserService(input: CreateDebugUserInput) {
+export async function createUserService(input: CreateUserInput) {
   const { name, email, password } = input;
 
   if (!isNonEmptyString(name)) {
@@ -132,4 +145,96 @@ export async function createDebugUserService(input: CreateDebugUserInput) {
     email: cleanEmail,
     passwordHash: `hash_temporal_${cleanPassword}`
   });
+}
+
+export async function createDebugUserService(input: CreateUserInput) {
+  return createUserService(input);
+}
+
+export async function updateUserService(id: number, input: UpdateUserInput) {
+  const currentUser = await findUserById(id);
+
+  if (!currentUser) {
+    throw new AppError("Usuario no encontrado", 404, { id });
+  }
+
+  const dataToUpdate: {
+    name?: string;
+    email?: string;
+    isActive?: boolean;
+  } = {};
+
+  if (input.name !== undefined) {
+    if (!isNonEmptyString(input.name)) {
+      throw new AppError("El nombre debe ser un texto no vacío", 400);
+    }
+
+    dataToUpdate.name = input.name.trim();
+  }
+
+  if (input.email !== undefined) {
+    if (!isNonEmptyString(input.email)) {
+      throw new AppError("El email debe ser un texto no vacío", 400);
+    }
+
+    const cleanEmail = normalizeEmail(input.email);
+
+    if (!isValidBasicEmail(cleanEmail)) {
+      throw new AppError("El email no tiene un formato válido", 400);
+    }
+
+    const existingUser = await findUserByEmail(cleanEmail);
+
+    if (existingUser && existingUser.id !== id) {
+      throw new AppError("El email ya está registrado", 409, {
+        email: cleanEmail
+      });
+    }
+
+    dataToUpdate.email = cleanEmail;
+  }
+
+  if (input.isActive !== undefined) {
+    if (typeof input.isActive !== "boolean") {
+      throw new AppError("isActive debe ser true o false", 400);
+    }
+
+    dataToUpdate.isActive = input.isActive;
+  }
+
+  const hasChanges = Object.keys(dataToUpdate).length > 0;
+
+  if (!hasChanges) {
+    throw new AppError("Debes enviar al menos un campo para actualizar", 400);
+  }
+
+  return updateUser(id, dataToUpdate);
+}
+
+export async function deactivateUserService(id: number) {
+  const user = await findUserById(id);
+
+  if (!user) {
+    throw new AppError("Usuario no encontrado", 404, { id });
+  }
+
+  if (!user.isActive) {
+    throw new AppError("El usuario ya estaba desactivado", 409, { id });
+  }
+
+  return deactivateUser(id);
+}
+
+export async function reactivateUserService(id: number) {
+  const user = await findUserById(id);
+
+  if (!user) {
+    throw new AppError("Usuario no encontrado", 404, { id });
+  }
+
+  if (user.isActive) {
+    throw new AppError("El usuario ya estaba activado", 409, { id });
+  }
+
+  return reactivateUser(id);
 }
