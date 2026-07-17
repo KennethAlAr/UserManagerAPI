@@ -2,17 +2,17 @@ import { Router } from "express";
 import {
   createUserController,
   deleteUserController,
-  getUserById,
-  listUsers,
+  getUserByIdController,
+  listUsersController,
   reactivateUserController,
   updateUserController
 } from "../controllers/user.controller";
 
 export const userRouter = Router();
 
-userRouter.get("/", listUsers);
+userRouter.get("/", listUsersController);
 
-userRouter.get("/:id", getUserById);
+userRouter.get("/:id", getUserByIdController);
 
 userRouter.post("/", createUserController);
 

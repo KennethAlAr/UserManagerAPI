@@ -55,10 +55,6 @@ export function findUserById(id: number) {
   });
 }
 
-export function findUsersCount() {
-    return prisma.user.count()
-}
-
 export function findUsersByRole(role: Role) {
     return prisma.user.findMany({
         where: {

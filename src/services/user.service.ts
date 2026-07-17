@@ -8,10 +8,15 @@ import {
   findUserByEmail,
   findUserById,
   findUsersByRole,
-  findUsersCount,
   reactivateUser,
   updateUser
 } from "../repositories/user.repository";
+import {
+  isNonEmptyString,
+  isValidBasicEmail,
+  isValidPassword,
+  normalizeEmail
+} from "../utils/string.utils";
 
 type CreateUserInput = {
   name: unknown;
@@ -25,30 +30,8 @@ type UpdateUserInput = {
   isActive?: unknown;
 };
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
-function isValidBasicEmail(value: string): boolean {
-  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
-  return emailRegex.test(value);
-}
-
-function isValidPassword(value: string): boolean {
-  const regex = /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;
-  return regex.test(value);
-}
-
 export async function listUsersService() {
   return findAllUsers();
-}
-
-export async function getUsersService() {
-  return listUsersService();
 }
 
 export async function getActiveUsersService() {
@@ -63,10 +46,6 @@ export async function getUserByIdService(id: number) {
   }
 
   return user;
-}
-
-export async function getUsersCountService(){
-    return findUsersCount();
 }
 
 export async function getUsersByRoleService(role: string){
@@ -145,10 +124,6 @@ export async function createUserService(input: CreateUserInput) {
     email: cleanEmail,
     passwordHash: `hash_temporal_${cleanPassword}`
   });
-}
-
-export async function createDebugUserService(input: CreateUserInput) {
-  return createUserService(input);
 }
 
 export async function updateUserService(id: number, input: UpdateUserInput) {
