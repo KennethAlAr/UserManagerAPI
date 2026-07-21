@@ -1269,6 +1269,65 @@ src/
     password.utils.ts
 ```
 
+## Autenticación
+
+El proyecto ya incluye una primera ruta de autenticación para registro de usuarios.
+
+Ruta:
+
+`POST /api/auth/register`
+
+Body esperado:
+
+```json
+{
+  "name": "Usuario Nuevo",
+  "email": "nuevo@email.com",
+  "password": "123456a!"
+}
+```
+
+Respuesta correcta:
+
+`201 Created`.
+
+Reglas:
+
+- El email no puede estar repetido.
+- La contraseña se guarda como `passwordHash` usando `bcrypt`.
+- El usuario se registra con `role USER` por defecto.
+- El usuario se registra activo por defecto.
+- `passwordHash` nunca se devuelve al cliente.
+
+Todavía no se genera token JWT. Eso se añadirá más adelante.
+
+## Estructura actual
+
+```
+src/
+  prisma.ts
+  server.ts
+  controllers/
+    auth.controller.ts
+    health.controller.ts
+    user.controller.ts
+  errors/
+    AppError.ts
+  repositories/
+    user.repository.ts
+  routes/
+    auth.routes.ts
+    health.routes.ts
+    user.routes.ts
+  services/
+    auth.service.ts
+    user.service.ts
+  utils/
+    parse.utils.ts
+    password.utils.ts
+    string.utils.ts
+```
+
 ## Documentación del reto
 
 - [Día 1 - Diseño inicial](/docs/dia-01-diseno-inicial-usermanager.md)
@@ -1303,3 +1362,4 @@ src/
 - [Día 30 - CRUD persistente ordenado](docs/dia-30-crud-persistente-ordenado.md)
 - [Día 31 - Limpieza y refactor](docs/dia-31-limpieza-refactor.md)
 - [Día 32 - Contraseñas seguras con bcrypt](docs/dia-32-bcrypt-passwords.md)
+- [Día 33 - Registro de usuarios](docs/dia-33-auth-register.md)
