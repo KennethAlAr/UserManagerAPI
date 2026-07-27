@@ -7,8 +7,10 @@ import {
   reactivateUserController,
   updateUserController
 } from "../controllers/user.controller";
+import { authMiddleware } from "../middlewares/auth.middleware";
 
 export const userRouter = Router();
+userRouter.use(authMiddleware);
 
 userRouter.get("/", listUsersController);
 
