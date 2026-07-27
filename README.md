@@ -1180,29 +1180,6 @@ El proyecto sigue una arquitectura por capas:
 Route → Controller → Service → Repository → Prisma → PostgreSQL
 ```
 
-Estructura principal:
-
-```text
-src/
-  prisma.ts
-  server.ts
-  controllers/
-    health.controller.ts
-    user.controller.ts
-  errors/
-    AppError.ts
-  repositories/
-    user.repository.ts
-  routes/
-    health.routes.ts
-    user.routes.ts
-  services/
-    user.service.ts
-  utils/
-    parse.utils.ts
-    string.utils.ts
-```
-
 Rutas principales:
 
 | Método | Ruta | Acción |
@@ -1245,30 +1222,6 @@ Reglas:
 - La contraseña en texto plano nunca se guarda.
 - `passwordHash` nunca se devuelve al cliente.
 
-Estructura principal:
-
-```text
-src/
-  prisma.ts
-  server.ts
-  controllers/
-    health.controller.ts
-    user.controller.ts
-  errors/
-    AppError.ts
-  repositories/
-    user.repository.ts
-  routes/
-    health.routes.ts
-    user.routes.ts
-  services/
-    user.service.ts
-  utils/
-    parse.utils.ts
-    string.utils.ts
-    password.utils.ts
-```
-
 ## Autenticación
 
 El proyecto ya incluye una primera ruta de autenticación para registro de usuarios.
@@ -1300,33 +1253,6 @@ Reglas:
 - `passwordHash` nunca se devuelve al cliente.
 
 Todavía no se genera token JWT. Eso se añadirá más adelante.
-
-## Estructura actual
-
-```
-src/
-  prisma.ts
-  server.ts
-  controllers/
-    auth.controller.ts
-    health.controller.ts
-    user.controller.ts
-  errors/
-    AppError.ts
-  repositories/
-    user.repository.ts
-  routes/
-    auth.routes.ts
-    health.routes.ts
-    user.routes.ts
-  services/
-    auth.service.ts
-    user.service.ts
-  utils/
-    parse.utils.ts
-    password.utils.ts
-    string.utils.ts
-```
 
 ### Login
 
@@ -1427,33 +1353,6 @@ Reglas:
 - El token no contiene `password` ni `passwordHash`.
 - Todavía no se usa para proteger rutas.
 
-## Arquitectura actual
-```
-src/
-  prisma.ts
-  server.ts
-  controllers/
-    auth.controller.ts
-    health.controller.ts
-    user.controller.ts
-  errors/
-    AppError.ts
-  repositories/
-    user.repository.ts
-  routes/
-    auth.routes.ts
-    health.routes.ts
-    user.routes.ts
-  services/
-    auth.service.ts
-    user.service.ts
-  utils/
-    jwt.utils.ts
-    parse.utils.ts
-    password.utils.ts
-    string.utils.ts
-```
-
 ## Middleware de autenticación
 
 El proyecto ya puede verificar tokens JWT enviados por el cliente.
@@ -1488,6 +1387,40 @@ Rutas protegidas:
 
 Todavía no se aplican permisos por rol. Eso se trabajará en el siguiente paso.
 
+## Roles y permisos
+
+El proyecto distingue entre dos roles:
+
+```text
+USER
+ADMIN
+```
+
+Reglas principales:
+
+| Ruta | Permiso |
+| --- | --- |
+| `GET /api/users` | Solo ADMIN |
+| `POST /api/users` | Solo ADMIN |
+| `GET /api/users/me` | Usuario autenticado |
+| `GET /api/users/:id` | ADMIN o el propio usuario |
+| `PATCH /api/users/:id` | ADMIN o el propio usuario |
+| `DELETE /api/users/:id` | Solo ADMIN |
+
+Middlewares creados:
+
+```text
+requireRole
+requireSelfOrAdmin
+```
+
+Códigos importantes:
+
+```text
+401 → No autenticado
+403 → Autenticado, pero sin permiso
+```
+
 ## Arquitectura actual
 ```
 src/
@@ -1499,6 +1432,7 @@ src/
     AppError.ts
   middlewares/
     auth.middleware.ts
+    role.middleware.ts
   repositories/
     user.repository.ts
   routes/
@@ -1555,3 +1489,4 @@ src/
 - [Día 34 - Login de usuarios](docs/dia-34-auth-login.md)
 - [Día 35 - Generación de token JWT](docs/dia-35-jwt.md)
 - [Día 36 - Middleware de autenticación](docs/dia-36-auth-middleware.md)
+- [Día 37 - Roles y permisos](docs/dia-37-roles-permisos.md)

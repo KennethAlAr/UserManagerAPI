@@ -4,6 +4,7 @@ import {
   createUserService,
   deactivateUserService,
   getActiveUsersService,
+  getCurrentUserService,
   getUserByEmailService,
   getUserByIdService,
   getUsersByRoleService,
@@ -13,6 +14,7 @@ import {
   updateUserService
 } from "../services/user.service";
 import { parseIdParam } from "../utils/parse.utils";
+import { AuthenticatedRequest } from "../types/auth.types";
 
 export async function getUserByEmailController(
   req: Request,
@@ -139,12 +141,19 @@ export async function createUserController(
 }
 
 export async function updateUserController(
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ) {
   try {
     const id = parseIdParam(req.params.id as string);
+
+    if (
+      req.user?.role !== "ADMIN" &&
+      Object.prototype.hasOwnProperty.call(req.body, "isActive")
+    ) {
+      throw new AppError("Solo un ADMIN puede cambiar el estado de un usuario", 403);
+    }
 
     const updatedUser = await updateUserService(id, req.body);
 
@@ -192,6 +201,27 @@ export async function reactivateUserController(
     });
 
   } catch(error) {
+    next(error);
+  }
+}
+
+export async function getCurrentUser(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    if (!req.user) {
+      throw new AppError("Usuario no autenticado", 401);
+    }
+
+    const user = await getCurrentUserService(req.user.userId);
+
+    return res.status(200).json({
+      message: "Usuario autenticado obtenido correctamente",
+      data: user
+    });
+  } catch (error) {
     next(error);
   }
 }
