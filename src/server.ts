@@ -3,9 +3,16 @@ import { healthRouter } from "./routes/health.routes";
 import { authRouter } from "./routes/auth.routes";
 import { userRouter } from "./routes/user.routes"
 import { AppError } from "./errors/AppError";
+import cors from "cors";
 
 const app = express();
 const PORT = 3000;
+
+app.use(
+  cors({
+    origin: "http://localhost:3001"
+  })
+);
 
 app.use(express.json());
 app.use("/api/health", healthRouter);
