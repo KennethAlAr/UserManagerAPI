@@ -1490,3 +1490,5 @@ src/
 - [Día 35 - Generación de token JWT](docs/dia-35-jwt.md)
 - [Día 36 - Middleware de autenticación](docs/dia-36-auth-middleware.md)
 - [Día 37 - Roles y permisos](docs/dia-37-roles-permisos.md)
+- [Día 38 - Conexión con el frontend](docs/dia-38-frontend-conexion-api.md)
+- [Día 39 - Pruebas de integración](docs/dia-39-pruebas-integracion-frontend.md)
