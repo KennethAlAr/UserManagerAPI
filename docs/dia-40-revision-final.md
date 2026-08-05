@@ -61,7 +61,7 @@ Levantamos el servicio de la base de datos en segundo plano mediante contenedore
 `docker compose up -d`
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/arranque-postgresql.webm" type="video/webm">
+  <source src="images/dia-40/gif/arranque-postgresql.webm" type="video/webm">
 </video>
 
 ### 2. Ejecutar seed
@@ -69,63 +69,63 @@ Poblamos la base de datos con los datos de prueba iniciales. Esto lo logramos ej
 `npm run prisma:seed`
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/ejecutar-seed.webm" type="video/webm">
+  <source src="images/dia-40/gif/ejecutar-seed.webm" type="video/webm">
 </video>
 
 ### 3. Arrancar backend y frontend
 Iniciamos los servidores de desarrollo de nuestra aplicación. En dos terminales distintas, ejecutamos el comando `npm run dev`, una dentro del directorio `/UserManagerAPI` y la otra en `/UserManagerAPI_Frontend`.
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/arrancar backend y frontend.webm" type="video/webm">
+  <source src="images/dia-40/gif/arrancar backend y frontend.webm" type="video/webm">
 </video>
 
 ### 4. Login como USER
 Accedemos a la interfaz web desde el navegador e iniciamos sesión introduciendo las credenciales de una cuenta con permisos estándar de usuario (USER).
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/login-usuario.webm" type="video/webm">
+  <source src="images/dia-40/gif/login-usuario.webm" type="video/webm">
 </video>
 
 ### 5. Ver perfil
 Una vez autenticados, navegamos a la vista de perfil en el dashboard para comprobar que los datos del usuario se obtienen y renderizan correctamente desde la API.
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/dashboard-usuario.webm" type="video/webm">
+  <source src="images/dia-40/gif/dashboard-usuario.webm" type="video/webm">
 </video>
 
 ### 6. Intentar entrar al panel admin y comprobar 403
 Con las herramientas de desarrollador del navegador abiertas en la pestaña de "Red" (Network), intentamos acceder a la ruta del panel de administración. Se observa claramente cómo el backend bloquea la petición y devuelve un código de estado HTTP `403 Forbidden`, ya que un rol USER no tiene acceso a esta sección.
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/403-panel-admin.webm" type="video/webm">
+  <source src="images/dia-40/gif/403-panel-admin.webm" type="video/webm">
 </video>
 
 ### 7. Logout
 Hacemos clic en el botón de cerrar sesión. Esto elimina el token JWT del estado local del frontend y nos redirige a la pantalla de inicio.
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/logout.webm" type="video/webm">
+  <source src="images/dia-40/gif/logout.webm" type="video/webm">
 </video>
 
 ### 8. Login como ADMIN
 Volvemos a introducir credenciales en el formulario de login, pero esta vez utilizando una cuenta que tenga el rol de administrador (ADMIN).
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/login-admin.webm" type="video/webm">
+  <source src="images/dia-40/gif/login-admin.webm" type="video/webm">
 </video>
 
 ### 9. Listar usuarios
 Navegamos al panel de administración. Como ahora tenemos los permisos adecuados, el frontend realiza la petición y muestra la lista completa de usuarios registrados en el sistema.
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/panel-admin.webm" type="video/webm">
+  <source src="images/dia-40/gif/panel-admin.webm" type="video/webm">
 </video>
 
 ### 10. Crear usuario
 Utilizamos el formulario del panel para registrar a un nuevo usuario en el sistema. Para verificar que todo ha funcionado a nivel interno, abrimos Prisma Studio y comprobamos que el registro se ha insertado correctamente en la base de datos con su contraseña encriptada.
 
 <video width="100%" autoplay loop muted playsinline>
-  <source src="./images/dia-40/gif/creacion-usuario.webm" type="video/webm">
+  <source src="images/dia-40/gif/creacion-usuario.webm" type="video/webm">
 </video>
 
 ### 11. Desactivar usuario
