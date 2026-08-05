@@ -1492,3 +1492,4 @@ src/
 - [Día 37 - Roles y permisos](docs/dia-37-roles-permisos.md)
 - [Día 38 - Conexión con el frontend](docs/dia-38-frontend-conexion-api.md)
 - [Día 39 - Pruebas de integración](docs/dia-39-pruebas-integracion-frontend.md)
+- [Día 40 - Revisión final del proyecto](docs/dia-40-revision-final.md)
